@@ -1,0 +1,153 @@
+
+{% extends "base.html" %}
+
+{% block title %}Riwayat Transaksi | KasKelas{% endblock %}
+{% block heading %}Riwayat Transaksi{% endblock %}
+
+{% block content %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+{% endwith %}
+
+<!-- FILTER -->
+<div class="content-card mb-4">
+    <h5 class="fw-bold mb-3">Filter Transaksi</h5>
+
+    <form method="GET" action="{{ url_for('transaksi') }}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Tanggal Awal</label>
+                <input type="date" name="tanggal_awal"
+                       class="form-control"
+                       value="{{ data.tanggal_awal }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Tanggal Akhir</label>
+                <input type="date" name="tanggal_akhir"
+                       class="form-control"
+                       value="{{ data.tanggal_akhir }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Jenis Transaksi</label>
+                <select name="jenis" class="form-select">
+                    <option value="">Semua jenis</option>
+                    <option value="pemasukan"
+                        {% if data.jenis == 'pemasukan' %}selected{% endif %}>
+                        Pemasukan
+                    </option>
+                    <option value="pengeluaran"
+                        {% if data.jenis == 'pengeluaran' %}selected{% endif %}>
+                        Pengeluaran
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">
+                    Filter
+                </button>
+                <a href="{{ url_for('transaksi') }}"
+                   class="btn btn-outline-secondary">
+                    Reset
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- RINGKASAN -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-label">Total Pemasukan</div>
+            <h4 class="text-success fw-bold mt-3">
+                Rp {{ "{:,.0f}".format(data.ringkasan.total_pemasukan).replace(",", ".") }}
+            </h4>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-label">Total Pengeluaran</div>
+            <h4 class="text-danger fw-bold mt-3">
+                Rp {{ "{:,.0f}".format(data.ringkasan.total_pengeluaran).replace(",", ".") }}
+            </h4>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <div class="stat-label">Selisih Kas Periode</div>
+            <h4 class="fw-bold mt-3">
+                Rp {{ "{:,.0f}".format(data.ringkasan.saldo_periode).replace(",", ".") }}
+            </h4>
+        </div>
+    </div>
+</div>
+
+<!-- TABEL -->
+<div class="content-card">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">Daftar Transaksi</h5>
+            <p class="text-secondary small mb-0">
+                {{ data.ringkasan.jumlah_transaksi }} transaksi ditemukan
+            </p>
+        </div>
+
+        <a href="{{ url_for('laporan',
+            tanggal_awal=data.tanggal_awal,
+            tanggal_akhir=data.tanggal_akhir,
+            jenis=data.jenis) }}"
+           class="btn btn-outline-primary">
+            Lihat Laporan
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Kategori</th>
+                    <th>Keterangan</th>
+                    <th>Jenis</th>
+                    <th class="text-end">Jumlah</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in data.daftar %}
+                <tr>
+                    <td>{{ item.tanggal.strftime('%d-%m-%Y') }}</td>
+                    <td>{{ item.kategori }}</td>
+                    <td>{{ item.keterangan or '-' }}</td>
+                    <td>
+                        {% if item.jenis == 'pemasukan' %}
+                            <span class="badge text-bg-success">Pemasukan</span>
+                        {% else %}
+                            <span class="badge text-bg-danger">Pengeluaran</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-semibold">
+                        Rp {{ "{:,.0f}".format(item.jumlah).replace(",", ".") }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-5">
+                        Belum ada transaksi untuk filter ini.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

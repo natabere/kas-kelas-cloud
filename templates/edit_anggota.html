@@ -1,0 +1,73 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Anggota | KasKelas{% endblock %}
+{% block heading %}Edit Anggota{% endblock %}
+
+{% block content %}
+
+<div class="content-card">
+    <h5 class="fw-bold mb-4">Ubah Data Anggota</h5>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for(
+        'edit_anggota', id_anggota=data.id_anggota
+    ) }}">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">NIS</label>
+            <input type="text" name="nis" class="form-control"
+                   value="{{ data.nis or '' }}">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Nama Anggota *</label>
+            <input type="text" name="nama_anggota" class="form-control"
+                   value="{{ data.nama_anggota }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Jenis Kelamin</label>
+            <select name="jenis_kelamin" class="form-select">
+                <option value="" {% if not data.jenis_kelamin %}selected{% endif %}>
+                    Pilih jenis kelamin
+                </option>
+                <option value="L" {% if data.jenis_kelamin == 'L' %}selected{% endif %}>
+                    Laki-laki
+                </option>
+                <option value="P" {% if data.jenis_kelamin == 'P' %}selected{% endif %}>
+                    Perempuan
+                </option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Nomor HP</label>
+            <input type="text" name="no_hp" class="form-control"
+                   value="{{ data.no_hp or '' }}">
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Alamat</label>
+            <textarea name="alamat" class="form-control"
+                      rows="3">{{ data.alamat or '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Simpan Perubahan
+        </button>
+
+        <a href="{{ url_for('anggota') }}"
+           class="btn btn-outline-secondary">
+            Kembali
+        </a>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,156 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Anggota | KasKelas{% endblock %}
+{% block heading %}Data Anggota{% endblock %}
+
+{% block content %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endwith %}
+
+<!-- FORM TAMBAH ANGGOTA -->
+<div class="content-card mb-4">
+    <h5 class="fw-bold mb-1">Tambah Anggota Kelas</h5>
+    <p class="text-secondary small mb-4">
+        Masukkan identitas anggota kelas di bawah ini.
+    </p>
+
+    <form method="POST" action="{{ url_for('anggota') }}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">NIS</label>
+                <input type="text" name="nis" class="form-control"
+                       placeholder="Masukkan NIS">
+            </div>
+
+            <div class="col-md-8">
+                <label class="form-label fw-semibold">Nama Anggota *</label>
+                <input type="text" name="nama_anggota"
+                       class="form-control"
+                       placeholder="Nama lengkap anggota" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Jenis Kelamin</label>
+                <select name="jenis_kelamin" class="form-select">
+                    <option value="">Pilih jenis kelamin</option>
+                    <option value="L">Laki-laki</option>
+                    <option value="P">Perempuan</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Nomor HP</label>
+                <input type="text" name="no_hp" class="form-control"
+                       placeholder="Contoh: 081234567890">
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Alamat</label>
+                <input type="text" name="alamat" class="form-control"
+                       placeholder="Alamat anggota">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-4">
+            + Tambah Anggota
+        </button>
+    </form>
+</div>
+
+<!-- TABEL ANGGOTA -->
+<div class="content-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h5 class="fw-bold mb-1">Daftar Anggota Kelas</h5>
+            <p class="text-secondary small mb-0">
+                Total {{ anggota_list|length }} anggota
+            </p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>NIS</th>
+                    <th>Nama Anggota</th>
+                    <th>Jenis Kelamin</th>
+                    <th>Nomor HP</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in anggota_list %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ item.nis or '-' }}</td>
+                    <td class="fw-semibold">{{ item.nama_anggota }}</td>
+                    <td>
+                        {% if item.jenis_kelamin == 'L' %}
+                            Laki-laki
+                        {% elif item.jenis_kelamin == 'P' %}
+                            Perempuan
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ item.no_hp or '-' }}</td>
+                    <td>
+                        {% if item.status == 'aktif' %}
+                            <span class="badge text-bg-success">Aktif</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Nonaktif</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for(
+                                'edit_anggota',
+                                id_anggota=item.id_anggota
+                            ) }}" class="btn btn-sm btn-outline-primary">
+                                Edit
+                            </a>
+
+                            <form method="POST" action="{{ url_for(
+                                'hapus_anggota',
+                                id_anggota=item.id_anggota
+                            ) }}" onsubmit="return confirm(
+                                'Yakin ingin menghapus anggota ini?'
+                            )">
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-5">
+                        <div class="fs-2 mb-2">👥</div>
+                        <div class="fw-semibold">Belum ada anggota</div>
+                        <p class="text-secondary small mb-0">
+                            Tambahkan anggota melalui formulir di atas.
+                        </p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

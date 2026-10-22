@@ -1,0 +1,89 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if jenis == 'pemasukan' %}
+        Pemasukan | KasKelas
+    {% else %}
+        Pengeluaran | KasKelas
+    {% endif %}
+{% endblock %}
+
+{% block heading %}
+    {% if jenis == 'pemasukan' %}
+        Catat Pemasukan
+    {% else %}
+        Catat Pengeluaran
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endwith %}
+
+<div class="content-card">
+    <h5 class="fw-bold mb-1">
+        Form {{ jenis|title }}
+    </h5>
+    <p class="text-secondary small mb-4">
+        Lengkapi data transaksi kas kelas.
+    </p>
+
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Tanggal *</label>
+            <input type="date" name="tanggal" class="form-control"
+                   value="{{ hari_ini }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Kategori *</label>
+            <select name="kategori" class="form-select" required>
+                <option value="">Pilih kategori</option>
+
+                {% if jenis == 'pemasukan' %}
+                    <option value="Iuran Kas">Iuran Kas</option>
+                    <option value="Sumbangan">Sumbangan</option>
+                    <option value="Denda">Denda</option>
+                    <option value="Lainnya">Lainnya</option>
+                {% else %}
+                    <option value="Perlengkapan Kelas">Perlengkapan Kelas</option>
+                    <option value="Kegiatan Kelas">Kegiatan Kelas</option>
+                    <option value="Konsumsi">Konsumsi</option>
+                    <option value="Lainnya">Lainnya</option>
+                {% endif %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Jumlah (Rp) *</label>
+            <input type="number" name="jumlah" class="form-control"
+                   min="1" step="0.01" placeholder="Contoh: 50000"
+                   required>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Keterangan</label>
+            <textarea name="keterangan" class="form-control" rows="3"
+                      placeholder="Contoh: Iuran kas minggu pertama"></textarea>
+        </div>
+
+        <button type="submit"
+                class="btn {% if jenis == 'pemasukan' %}btn-success{% else %}btn-danger{% endif %}">
+            Simpan {{ jenis|title }}
+        </button>
+
+        <a href="{{ url_for('index') }}"
+           class="btn btn-outline-secondary">
+            Kembali
+        </a>
+    </form>
+</div>
+
+{% endblock %}

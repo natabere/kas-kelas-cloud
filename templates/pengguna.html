@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Manajemen Pengguna</h2>
+            <p class="text-secondary">
+                Kelola akun yang dapat mengakses aplikasi kas kelas.
+            </p>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Tambah Pengguna</h5>
+
+            <form method="POST" action="{{ url_for('pengguna') }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" name="nama_lengkap"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password"
+                               class="form-control" minlength="8" required>
+                        <small class="text-secondary">
+                            Minimal 8 karakter.
+                        </small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Peran Pengguna</label>
+                        <select name="role" class="form-select" required>
+                            <option value="anggota">Anggota</option>
+                            <option value="ketua">Ketua</option>
+                            <option value="bendahara">Bendahara</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            Tambah Pengguna
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Daftar Pengguna</h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No.</th>
+                            <th>Nama Lengkap</th>
+                            <th>Username</th>
+                            <th>Peran</th>
+                            <th>Tanggal Dibuat</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for user in daftar_pengguna %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ user.nama_lengkap }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ user.role|title }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ user.created_at.strftime('%d-%m-%Y')
+                                   if user.created_at else '-' }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-secondary">
+                                Belum ada pengguna.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

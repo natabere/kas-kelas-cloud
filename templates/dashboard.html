@@ -1,0 +1,119 @@
+{% extends "base.html" %} {% block title %}Dashboard | KasKelas{% endblock %} {%
+block heading %}Dashboard{% endblock %} {% block content %}
+
+<!-- SAPAAN -->
+<div class="welcome-card mb-4">
+  <div>
+    <span class="welcome-label">DASHBOARD KEUANGAN</span>
+    <h3 class="fw-bold mt-2">Selamat datang! 👋</h3>
+    <p class="mb-0">
+      Pantau saldo dan aktivitas keuangan kelas secara terpusat.
+    </p>
+  </div>
+  <div class="welcome-icon">💰</div>
+</div>
+
+<!-- RINGKASAN KEUANGAN -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="stat-card balance-card h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="stat-label">Total Saldo Kas</span>
+        <span class="stat-icon">💳</span>
+      </div>
+      <h2 class="stat-value mt-4">
+        Rp {{ "{:,.0f}".format(saldo).replace(",", ".") }}
+      </h2>
+      <p class="stat-description mb-0">Saldo kas saat ini</p>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="stat-label">Total Pemasukan</span>
+        <span class="stat-icon income-icon">↙</span>
+      </div>
+      <h2 class="stat-value mt-4">
+        Rp {{ "{:,.0f}".format(total_pemasukan).replace(",", ".") }}
+      </h2>
+      <p class="stat-description mb-0">Akumulasi uang masuk</p>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="stat-label">Total Pengeluaran</span>
+        <span class="stat-icon expense-icon">↗</span>
+      </div>
+      <h2 class="stat-value mt-4">
+        Rp {{ "{:,.0f}".format(total_pengeluaran).replace(",", ".") }}
+      </h2>
+      <p class="stat-description mb-0">Akumulasi uang keluar</p>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSAKSI TERBARU -->
+<div class="content-card">
+  <div
+    class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"
+  >
+    <div>
+      <h5 class="fw-bold mb-1">Transaksi Terbaru</h5>
+      <p class="text-secondary small mb-0">
+        Ringkasan aktivitas keuangan kelas
+      </p>
+    </div>
+
+    <a href="/transaksi" class="btn btn-outline-primary"> Lihat Semua </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Keterangan</th>
+          <th>Kategori</th>
+          <th>Jenis</th>
+          <th class="text-end">Jumlah</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for item in transaksi_terbaru %}
+        <tr>
+          <td>{{ item.tanggal.strftime('%d-%m-%Y') }}</td>
+          <td>{{ item.keterangan or '-' }}</td>
+          <td>{{ item.kategori }}</td>
+          <td>
+            {% if item.jenis == 'pemasukan' %}
+            <span class="badge text-bg-success">Pemasukan</span>
+            {% else %}
+            <span class="badge text-bg-danger">Pengeluaran</span>
+            {% endif %}
+          </td>
+          <td class="text-end fw-semibold">
+            {% if item.jenis == 'pengeluaran' %}-{% else %}+{% endif %} Rp {{
+            "{:,.0f}".format(item.jumlah).replace(",", ".") }}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center py-5">
+            <div class="fs-2 mb-2">📋</div>
+            <div class="fw-semibold">Belum ada transaksi</div>
+            <p class="text-secondary small mb-0">
+              Transaksi akan muncul setelah data ditambahkan.
+            </p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
